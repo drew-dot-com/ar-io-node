@@ -121,4 +121,16 @@ export interface PaymentProcessor {
    * @returns PaymentPayload or undefined if no payment header
    */
   extractPayment(req: Request): PaymentPayload | undefined;
+
+  /**
+   * Convert an atomic payment amount to rate limiter tokens (1 token ≈ 1 KB)
+   * @param paymentAmountAtomic Payment in atomic units (e.g. USDC: 6 decimals)
+   */
+  paymentToTokens(paymentAmountAtomic: string): number;
+
+  /**
+   * Convert an atomic payment amount to equivalent content size in bytes
+   * @param paymentAmountAtomic Payment in atomic units (e.g. USDC: 6 decimals)
+   */
+  paymentToContentSize(paymentAmountAtomic: string): number;
 }

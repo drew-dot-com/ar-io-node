@@ -10,7 +10,6 @@ import { PaymentRequirements } from 'x402/types';
 import * as config from '../config.js';
 import { RateLimiter } from '../limiter/types.js';
 import { PaymentProcessor } from './types.js';
-import { X402UsdcProcessor } from './x402-usdc-processor.js';
 
 export interface PaymentTopUpTarget {
   type: 'ip' | 'resource';
@@ -90,11 +89,7 @@ export async function processPaymentAndTopUp(
 
     // Calculate equivalent content size from payment amount
     let contentSize = contentSizeOverride ?? 0;
-    if (
-      contentSizeOverride === undefined &&
-      paymentProcessor instanceof X402UsdcProcessor &&
-      'authorization' in payment.payload
-    ) {
+    if (contentSizeOverride === undefined && isEvmPayload(payment.payload)) {
       const actualPaymentAmount =
         payment.payload.authorization.value.toString();
       contentSize = paymentProcessor.paymentToContentSize(actualPaymentAmount);
@@ -134,19 +129,6 @@ export async function processPaymentAndTopUp(
       return {
         success: false,
         error: `Payment verification failed: ${verifyResult.invalidReason}`,
-      };
-    }
-
-    // Validate processor type before settling payment
-    if (!(paymentProcessor instanceof X402UsdcProcessor)) {
-      log.error('Unsupported payment processor type', {
-        processorType: paymentProcessor.constructor.name,
-        network: payment.network,
-        scheme: payment.scheme,
-      });
-      return {
-        success: false,
-        error: `Unsupported payment processor type: ${paymentProcessor.constructor.name}`,
       };
     }
 
